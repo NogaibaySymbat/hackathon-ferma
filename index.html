@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ферма инвестора</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Handjet:wght@400..800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Plan: pixel farm world, single green theme. Phone-shaped column, notched-pixel borders via box-shadow rings.
+   Display face Press Start 2P (short titles, numbers, buttons), body face Handjet. Boldness lives in the hen + storm moment. */
+:root{
+  --ink:#10291a;
+  --forest:#1b5233;
+  --leaf:#2f8f4a;
+  --grass:#62c25b;
+  --mint:#d9f5c9;
+  --egg:#fff4d1;
+  --sun:#ffcf3f;
+  --danger:#d4493a;
+  --display:'Press Start 2P', ui-monospace, monospace;
+  --body:'Handjet', ui-monospace, monospace;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0b1f14;color:var(--mint);font-family:var(--body);font-size:21px;line-height:1.12;font-weight:500}
+button,input{font:inherit}
+.stage{height:100%;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:#0b1f14 linear-gradient(rgba(255,255,255,.03) 50%,transparent 50%);background-size:100% 8px}
+.phone{position:relative;width:390px;height:min(100%,820px);display:flex;flex-direction:column;overflow:hidden;
+  background:var(--forest);box-shadow:0 0 0 6px var(--ink),0 0 0 10px #3a7d4f,0 0 0 14px var(--ink)}
+@media (max-width:520px){.stage{padding:0}.phone{width:100%;height:100%;box-shadow:none}}
+
+.statusbar{flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 16px;background:var(--ink);font-size:19px}
+.tag{background:var(--sun);color:var(--ink);padding:0 8px;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.hud{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 4px}
+.hud .lbl{font-size:19px;color:var(--mint);opacity:.9}
+.pips{display:flex;gap:6px}
+.pip{width:16px;height:16px;background:#2a6a43;box-shadow:0 0 0 2px var(--ink)}
+.pip.done{background:var(--grass)}
+.pip.now{background:var(--sun)}
+
+.view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 16px 20px;display:flex;flex-direction:column;gap:16px}
+.cta{flex:none;padding:12px 16px 14px;background:var(--ink);display:flex;flex-direction:column;gap:6px}
+.cta .row{display:flex;gap:12px}
+.ctaMsg{font-size:19px;text-align:center;color:var(--mint);min-height:21px}
+
+h2.h{font-family:var(--display);font-size:13px;line-height:1.6;margin:0;color:var(--mint);text-transform:uppercase}
+h3{font-family:var(--display);font-size:11px;line-height:1.6;margin:0 0 8px;text-transform:uppercase}
+p{margin:0}
+.small{font-size:18px;opacity:.85}
+
+.px{--card:var(--mint);background:var(--card);color:var(--ink);margin:4px;
+  box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),inset 0 -4px 0 0 rgba(16,41,26,.14)}
+.card{padding:12px 14px}
+
+.btn{flex:1;font-family:var(--display);font-size:11px;line-height:1.5;text-align:center;color:var(--ink);background:var(--grass);border:0;padding:14px 8px;margin:4px 4px 8px;cursor:pointer;
+  box-shadow:0 -4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),0 8px 0 0 #000,inset 0 -4px 0 0 rgba(16,41,26,.28),inset 0 4px 0 0 rgba(255,255,255,.4)}
+.btn:active:not([disabled]){transform:translateY(4px);box-shadow:0 -4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),0 4px 0 0 #000,inset 0 -2px 0 0 rgba(16,41,26,.28)}
+.btn.alt{background:var(--egg)}
+.btn.sun{background:var(--sun)}
+.btn[disabled]{background:#4a7a5a;color:#a9d0b3;cursor:not-allowed}
+.btn:focus-visible,.sbtn:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid var(--sun);outline-offset:6px}
+
+.spr{image-rendering:pixelated;display:block}
+
+/* hen bubble */
+.bubble{display:flex;gap:14px;align-items:flex-start}
+.bubble .hen{flex:none}
+.say{flex:1;padding:10px 12px;--card:var(--egg);font-size:21px}
+.say b{font-weight:700}
+
+/* intro */
+.intro{align-items:center;text-align:center;gap:14px;padding-top:4px}
+.meadow{position:relative;width:100%;height:170px;margin:4px 0;background:linear-gradient(#bfeaa8 0 62%,var(--grass) 62% 100%);
+  box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink)}
+.meadow::after{content:"";position:absolute;left:0;right:0;top:62%;height:8px;background:repeating-linear-gradient(90deg,#3d9a45 0 8px,transparent 8px 16px)}
+.meadow .hen{position:absolute;left:50%;bottom:30px;margin-left:-48px;animation:bob 1s steps(2) infinite}
+.meadow .e1{position:absolute;left:24px;bottom:22px}
+.meadow .e2{position:absolute;right:30px;bottom:30px}
+.meadow .e3{position:absolute;right:70px;bottom:14px}
+.sun{position:absolute;right:22px;top:16px;width:32px;height:32px;background:var(--sun);box-shadow:0 0 0 4px #f2a33a}
+@keyframes bob{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+h1{font-family:var(--display);font-size:19px;line-height:1.5;margin:0;color:var(--mint);text-shadow:3px 3px 0 var(--ink)}
+h1 em{font-style:normal;color:var(--sun)}
+
+/* pool + baskets */
+.pool{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:56px}
+.pool .n{font-family:var(--display);font-size:20px;line-height:1}
+.pool .eggs{display:flex;flex-wrap:wrap;gap:2px;flex:1;justify-content:flex-end}
+.brow{display:grid;grid-template-columns:72px 1fr auto;gap:4px 12px;align-items:center;padding:10px 12px}
+.brow .nm{font-weight:700;font-size:22px;line-height:1}
+.brow .tg{font-size:17px;opacity:.8;line-height:1.05}
+.brow .piles{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:2px;min-height:18px;align-items:center}
+.stepper{display:flex;flex-direction:column;align-items:center;gap:6px}
+.stepper .v{font-family:var(--display);font-size:16px;line-height:1}
+.stepper .btns{display:flex;gap:8px}
+.sbtn{width:36px;height:36px;border:0;margin:4px;cursor:pointer;font-family:var(--display);font-size:14px;color:var(--ink);background:var(--grass);padding:0;
+  box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),inset 0 -4px 0 0 rgba(16,41,26,.28),inset 0 4px 0 0 rgba(255,255,255,.4)}
+.sbtn:active:not([disabled]){background:#8fd68a}
+.sbtn[disabled]{background:#9fc7a9;color:#6a8f77;cursor:not-allowed}
+.pop{animation:pop .25s steps(3)}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* event scene */
+.scene{position:relative;overflow:hidden;padding:48px 8px 12px;background:linear-gradient(#bfeaa8 0 70%,var(--grass) 70% 100%)}
+.scene .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.col{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;position:relative}
+.col .amt{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:14px}
+.col .nm{font-size:18px;line-height:1;font-weight:700;min-height:36px}
+.col .crack{position:absolute;right:6px;top:6px}
+.col.hit .b{animation:shake .5s steps(4) 1.6s}
+.col.hit .crack{animation:appear .01s linear 1.65s backwards}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cloud{position:absolute;top:6px;left:var(--x);transform:translateX(-50%);animation:drift 1.1s steps(14) .2s backwards;z-index:2}
+@keyframes drift{from{left:-30%}to{left:var(--x)}}
+.bolt{position:absolute;left:50%;top:84%;margin-left:-12px;opacity:0;animation:zap .7s steps(1) 1.45s}
+@keyframes zap{0%,100%{opacity:0}20%,60%{opacity:1}}
+.scene::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash .5s steps(2) 1.45s}
+@keyframes flash{0%,100%{opacity:0}30%{opacity:.65}}
+.total{display:flex;align-items:baseline;gap:10px;padding:12px 14px;justify-content:center}
+.total .big{font-family:var(--display);font-size:30px;line-height:1}
+.total .big.bad{color:var(--danger)}
+.total .lbl{font-size:19px}
+.note{font-size:18px;opacity:.85}
+
+.bk{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;font-size:20px}
+.bk .hd{font-size:16px;opacity:.7}
+.bk .loss{color:var(--danger);font-weight:700}
+.cmp{display:grid;grid-template-columns:86px 1fr 34px;gap:10px;align-items:center;margin:6px 0;font-size:20px}
+.bar{height:16px;background:rgba(16,41,26,.16);box-shadow:inset 0 0 0 2px var(--ink)}
+.bar i{display:block;height:100%;background:var(--grass);box-shadow:inset 0 -4px 0 rgba(16,41,26,.22)}
+.bar i.mid{background:var(--sun)}
+.bar i.low{background:var(--danger)}
+.cmp b{font-family:var(--display);font-size:12px;text-align:right}
+.dist{font-size:17px;opacity:.75;grid-column:2 / -1;margin-top:-4px}
+
+/* step 5 */
+.term{background:var(--ink);color:var(--mint);padding:10px 12px;margin:4px;font-size:20px;
+  box-shadow:0 -4px 0 0 var(--grass),0 4px 0 0 var(--grass),-4px 0 0 0 var(--grass),4px 0 0 0 var(--grass)}
+.term b{color:var(--sun);font-weight:700}
+.co{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.co .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.co .name{font-weight:700;font-size:23px;line-height:1}
+.pill{font-family:var(--display);font-size:9px;background:var(--ink);color:var(--mint);padding:4px 6px}
+.co .mid{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-size:19px;line-height:1.05}
+.spark{display:flex;align-items:flex-end;gap:2px;height:28px}
+.spark i{display:block;width:5px;background:var(--leaf)}
+.inwrap{display:flex;align-items:center;background:#fff;box-shadow:inset 0 0 0 4px var(--ink)}
+.inwrap input{flex:1;min-width:0;border:0;background:transparent;font-family:var(--display);font-size:15px;padding:12px;color:var(--ink);outline-offset:8px}
+.inwrap span{font-family:var(--display);font-size:14px;padding-right:12px}
+.sumbar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:19px}
+.sumbar .bar{flex:1}
+.rem{font-size:21px;font-weight:700;min-height:24px}
+.rem.over{color:#ffb3a8}
+.rem.ok{color:var(--grass)}
+.sumbar .bar i.over{background:var(--danger)}
+.err{color:#ffb3a8;font-size:20px;min-height:22px;font-weight:600}
+.err.fb{color:var(--ink)}
+.fb-ok{background:var(--egg)}
+
+.pf{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;font-size:20px;align-items:center}
+.pf .hd{font-size:16px;opacity:.7}
+
+.meter{position:relative;height:22px;margin:14px 0 6px;background:linear-gradient(90deg,var(--grass) 0 40%,var(--sun) 40% 60%,var(--danger) 60% 100%);box-shadow:0 0 0 4px var(--ink)}
+.meter .mk{position:absolute;top:-10px;width:12px;height:42px;margin-left:-6px;background:var(--ink);box-shadow:0 0 0 2px var(--egg)}
+.zones{display:flex;font-size:16px;opacity:.8}
+.zones span:nth-child(1){width:40%}.zones span:nth-child(2){width:20%;text-align:center}.zones span:nth-child(3){flex:1;text-align:right}
+.choice{display:flex;gap:12px;margin-top:10px}
+.choice .btn{margin-bottom:12px}
+.choice .btn.pick{background:var(--sun)}
+.menu{display:flex;flex-direction:column;gap:6px;width:100%}
+.menu .btn{flex:none;font-size:12px;padding:16px 8px}
+.cta:empty{display:none}
+.lg.q{font-size:8px}
+.view>*{flex-shrink:0}
+.btn.sq{flex:0 0 58px;display:flex;align-items:center;justify-content:center;padding:10px 0}
+.hud .lbl{display:flex;align-items:center;gap:8px}
+.lnk{background:none;border:0;color:var(--mint);font-family:var(--body);font-size:20px;text-decoration:underline;cursor:pointer;padding:0}
+.lnk:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.bkbtn{align-items:center;gap:6px;font-family:var(--body);font-size:19px;color:var(--ink)}
+.bkbtn{border:0;background:var(--egg);padding:5px 8px;margin:4px 6px 4px 4px;cursor:pointer;display:flex;box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink)}
+.bkbtn:active{background:var(--sun)}
+.bkbtn:focus-visible{outline:4px solid var(--sun);outline-offset:4px}
+.art{--card:#bfeaa8;display:flex;justify-content:center;align-items:flex-end;gap:14px;padding:14px 10px;flex-wrap:wrap}
+.aitem{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:18px;font-weight:700;text-align:center;line-height:1}
+.artlab{font-family:var(--display);font-size:10px;width:100%;text-align:center;margin-top:4px}
+.reward{display:flex;gap:14px;align-items:center}
+.reward .prev{flex:none;background:#bfeaa8;padding:6px;box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink);margin:4px}
+.reward .opts{display:flex;flex-direction:column;gap:2px;flex:1}
+.reward .btn{font-size:10px;padding:10px 6px;margin-bottom:6px}
+.reward .btn.pick{background:var(--sun)}
+details{padding:10px 14px}
+summary{cursor:pointer;font-family:var(--display);font-size:10px;line-height:1.6;text-transform:uppercase}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:18px;margin-top:10px}
+.kv span:nth-child(odd){opacity:.75}
+.kv span:nth-child(even){font-weight:700;text-align:right}
+
+.modal{position:absolute;inset:0;z-index:10;background:rgba(10,30,18,.82);display:flex;align-items:center;padding:24px}
+.modal .px{padding:16px;display:flex;flex-direction:column;gap:12px;width:100%}
+
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;padding:6px 8px 8px;border-top:4px solid var(--ink)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;line-height:1;color:#6a8576}
+.tab.on{color:var(--deep);font-weight:700}
+.how{display:flex;flex-direction:column;gap:8px;padding:12px 14px;text-align:left;width:calc(100% - 8px)}
+.how h3{margin:0 0 2px}
+.how .st{display:flex;gap:10px;align-items:flex-start;font-size:21px;line-height:1.05}
+.how .nn{flex:none;width:24px;height:24px;background:var(--grass);box-shadow:0 0 0 3px var(--ink);font-family:var(--display);font-size:11px;display:flex;align-items:center;justify-content:center}
+
+.ticker{flex:none;display:flex;align-items:stretch;min-height:34px;background:var(--ink);margin:4px;box-shadow:0 0 0 2px var(--grass);overflow:hidden}
+.ticker .tt{flex:none;background:var(--sun);color:var(--ink);font-family:var(--display);font-size:8px;padding:8px 6px;display:flex;align-items:center}
+.ticker .tw{flex:1;overflow:hidden;display:flex;align-items:center;padding:0 6px}
+.ticker .tm{white-space:nowrap;font-size:18px;color:var(--mint);animation:mq 34s linear infinite}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.map{position:relative;margin:4px;box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+.map canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer}
+.lab{position:absolute;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:17px;line-height:1.05;padding:1px 6px;white-space:nowrap;text-align:center;pointer-events:none}
+.lab b{color:var(--sun);font-family:var(--display);font-size:10px;margin-left:4px}
+#carry{position:absolute;transform:translate(-50%,-100%);background:var(--sun);color:var(--ink);font-family:var(--display);font-size:9px;padding:3px 5px;pointer-events:none;display:none}
+.strip{padding:8px 12px}
+.shd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px;margin-bottom:4px}
+.shd b{font-family:var(--display);font-size:10px;text-transform:uppercase}
+.srow{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:0 6px;font-size:21px;font-weight:700;padding:2px 0}
+.srow .bar{grid-column:1 / -1;height:10px;margin:0 4px 4px}
+.srow .cnt{font-family:var(--display);font-size:13px;min-width:36px;text-align:right}
+.srow .sbtn{width:28px;height:28px;font-size:11px;margin:2px 4px}
+.dpad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.dp{height:44px;border:0;margin:4px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--egg);cursor:pointer;touch-action:none;
+  box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),inset 0 -4px 0 0 rgba(16,41,26,.18)}
+.dp:active{background:var(--sun)}
+.dp:focus-visible{outline:4px solid var(--sun);outline-offset:6px}
+.news{background:var(--sun);color:var(--ink);padding:8px 10px;margin:4px;font-size:19px;line-height:1.05;
+  box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink)}
+.pill2{font-family:var(--display);font-size:8px;background:var(--ink);color:var(--sun);padding:3px 5px;margin-right:6px;vertical-align:2px}
+.lgs{display:flex;gap:4px}
+.lg{font-family:var(--display);font-size:8px;line-height:1;color:var(--mint);background:transparent;border:0;padding:5px 5px;cursor:pointer;box-shadow:inset 0 0 0 2px #3a7d4f}
+.lg.on{background:var(--grass);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.lg.q{background:var(--sun);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);margin-left:4px;padding:5px 7px}
+.lg:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn.pick{background:var(--sun)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .bolt{display:none}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="statusbar"><span id="clock">9:41</span><div class="lgs" role="group" aria-label="Language"><button class="lg" data-act="lang" data-v="ru">RU</button><button class="lg" data-act="lang" data-v="en">EN</button><button class="lg" data-act="lang" data-v="kk">ҚАЗ</button><button class="lg q" id="homeBtn" data-act="home">МЕНЮ</button></div><span class="tag" id="tag">Учебный режим</span></div>
+    <div class="hud"><span class="lbl" id="lbl"></span><div class="pips" id="pips" aria-hidden="true"></div></div>
+    <main class="view" id="view"></main>
+    <footer class="cta" id="cta"></footer>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var PAL={K:'#10291a',C:'#fff4d1',B:'#e8d79f',R:'#d4493a',Y:'#f2a33a',W:'#ffffff',O:'#d89b59',L:'#a96a30',D:'#6f8f7b',S:'#ffd23f',G:'#2f8f4a'};
+var HEN=[
+"........RR......",
+".......RRRR.....",
+"......KKKKKK....",
+".....KCCCCCCK...",
+".....KCCCKCCKYY.",
+".....KCCCCCCKYY.",
+"......KCCCCKRK..",
+".K..KKCCCCCCK...",
+"KCK.KCCCCCCCCK..",
+"KCCKCCCCCCCCCK..",
+".KCCCCCBBCCCCK..",
+"..KCCCBBBBCCK...",
+"..KCCCCBBBCCK...",
+"...KCCCCCCCK....",
+"....KKKKKKK.....",
+"....YY...YY....."];
+var EGG=["...KK...","..KCCK..",".KCWCCK.",".KCCCCK.","KCCCCCCK","KCCCCBBK","KCCCCBBK",".KCCBBK.","..KKKK.."];
+var CRACK=["...KK...","..KCCK..",".KCCKCK.","KCCKKCCK","KCCCKCCK","KKSSSSKK","KSSSSSSK",".KKKKKK."];
+var BASKET=[
+".KKKKKKKKKKKKKKKK.",
+"KOOOOOOOOOOOOOOOOK",
+"KOLOLOLOLOLOLOLOLK",
+"KLOLOLOLOLOLOLOLOK",
+"KOLOLOLOLOLOLOLOLK",
+"KLOLOLOLOLOLOLOLOK",
+".KOLOLOLOLOLOLOLK.",
+".KLOLOLOLOLOLOLOK.",
+"..KKKKKKKKKKKKKK.."];
+var CLOUD=[
+"....KKKK........",
+"..KKDDDDKKK.....",
+".KDDDDDDDDDKK...",
+"KDDDDDDDDDDDDK..",
+"KDDDDDDDDDDDDDK.",
+".KKKKKKKKKKKKK.."];
+var BOLT=["..SS..",".SS...","SSSSS.","..SS..",".SS...","S....."];
+var ACC={
+  hat:{x:4,y:3,rows:["...KKKK...","..KSSSSK..","..KGGGGK..","KKKKKKKKKK"]},
+  crown:{x:5,y:3,rows:["K..KK..K","KSKSSKSK","KSSSSSSK","KKKKKKKK"]},
+  shades:{x:7,y:8,rows:["KWKKKK"]}
+};
+var cache={};
+var ccache={};
+function cv(rows){
+  var key=rows.join('|'); if(ccache[key])return ccache[key];
+  var w=0,i,j; for(i=0;i<rows.length;i++)w=Math.max(w,rows[i].length);
+  var c=document.createElement('canvas'); c.width=w; c.height=rows.length;
+  var x=c.getContext('2d');
+  for(i=0;i<rows.length;i++)for(j=0;j<rows[i].length;j++){var ch=rows[i][j]; if(ch!=='.'&&PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(j,i,1,1);}}
+  return ccache[key]=c;
+}
+function url(rows){var key=rows.join('|');if(cache[key])return cache[key];return cache[key]=cv(rows).toDataURL();}
+function spr(rows,scale,cls){
+  var w=0,i; for(i=0;i<rows.length;i++)w=Math.max(w,rows[i].length);
+  return '<img class="spr '+(cls||'')+'" alt="" src="'+url(rows)+'" width="'+w*scale+'" height="'+rows.length*scale+'">';
+}
+function henRows(acc){
+  var g=[],i,j;
+  for(i=0;i<20;i++){g.push([]);for(j=0;j<16;j++)g[i].push('.');}
+  for(i=0;i<HEN.length;i++)for(j=0;j<16;j++)g[i+4][j]=HEN[i][j]||'.';
+  if(acc&&ACC[acc]){var a=ACC[acc];for(i=0;i<a.rows.length;i++)for(j=0;j<a.rows[i].length;j++){if(a.rows[i][j]!=='.')g[a.y+i][a.x+j]=a.rows[i][j];}}
+  return g.map(function(r){return r.join('');});
+}
+
+var LANGS=['ru','en','kk'],LI=0;
+var T={
+tag:['Учебный режим','Training mode','Оқу режимі'],
+step:['Шаг {0} из 6','Step {0} of 6','{0}-қадам / 6'],
+title1:['Ферма','Investor','Инвестор'],
+title2:['инвестора','Farm','фермасы'],
+howTitle:['Как играть','How to play','Қалай ойнау керек'],
+how1:['Веди курочку: тапни по полю или жми стрелки.','Move the hen: tap the field or use the arrows.','Тауықты жүргіз: алаңды бас немесе көрсеткілерді қолдан.'],
+how2:['Встань на гнездо: берёшь яйца. Встань на корзину: оставляешь.','Stand on the nest to pick up eggs. Stand on a basket to leave them.','Ұяға тұр: жұмыртқа аласың. Себетке тұр: қалдырасың.'],
+how3:['Разложи все <b>100 яиц</b> и запусти сезон.','Distribute all <b>100 eggs</b> and start the season.','Барлық <b>100 жұмыртқаны</b> таратып, маусымды іске қос.'],
+introNote:['Учебная игра, данные вымышленные.','Training game, all data is fictional.','Оқу ойыны, деректердің бәрі ойдан шығарылған.'],
+btnStart:['Начать игру','Start game','Ойынды бастау'],
+btnHelp:['Как это работает','How it works','Қалай жұмыс істейді'],
+helpTitle:['Как это работает','How it works','Қалай жұмыс істейді'],
+h1t:['Идея','The idea','Идея'],
+h1:['Игра учит одному: нельзя держать все деньги в одной компании. Яйца это деньги, корзина это одна компания, все корзины вместе это портфель.','The game teaches one thing: do not keep all your money in one company. Eggs are money, a basket is one company, all baskets together are a portfolio.','Ойын бір нәрсені үйретеді: барлық ақшаны бір компанияда ұстауға болмайды. Жұмыртқа ақшаны, себет бір компанияны, барлық себет бірге портфельді білдіреді.'],
+h2t:['1. Раздай яйца','1. Distribute the eggs','1. Жұмыртқаны тарат'],
+h2:['Веди курочку к гнезду, бери яйца и неси в корзины. Нужно разложить все 100. Выбор твой: можно даже всё в одну корзину.','Walk the hen to the nest, pick up eggs and carry them to the baskets. All 100 must be placed. The choice is yours: you can even put everything in one basket.','Тауықты ұяға апар, жұмыртқаны алып, себеттерге жеткіз. 100-дің бәрін тарату керек. Таңдау өзіңде: бәрін бір себетке де салуға болады.'],
+h3t:['2. Сезон','2. The season','2. Маусым'],
+h3:['Случается неожиданное событие: одна из компаний попадает в беду. Ты видишь, сколько яиц осталось.','An unexpected event happens: one of the companies runs into trouble. You see how many eggs are left.','Күтпеген оқиға болады: компаниялардың бірі қиындыққа тап болады. Қанша жұмыртқа қалғанын көресің.'],
+h4t:['3. Попробуй иначе','3. Try differently','3. Басқаша көр'],
+h4:['Раздай яйца по-другому. Игра покажет обе попытки рядом и включит риск-метр: долю самой большой корзины.','Distribute differently. The game shows both attempts side by side and turns on the risk meter: the share of your biggest basket.','Жұмыртқаны басқаша тарат. Ойын екі талпынысты қатар көрсетіп, тәуекел өлшегішін қосады: ең үлкен себеттің үлесі.'],
+h5t:['4. Задача без фермы','4. The task without the farm','4. Фермасыз тапсырма'],
+h5:['Те же правила, но с деньгами: 100 000 ₸ и три вымышленные компании. Подсказок нет, считаешь сам. Если не понятно, нажми «Не понимаю».','Same rules, but with money: 100,000 ₸ and three fictional companies. No hints, you calculate yourself. If stuck, press "I don\'t get it".','Ережелер сол, бірақ ақшамен: 100 000 ₸ және үш ойдан шығарылған компания. Кеңес жоқ, өзің есептейсің. Түсінбесең, «Түсінбеймін» батырмасын бас.'],
+h6t:['5. Итог','5. The result','5. Қорытынды'],
+h6:['Игра разбирает твоё решение. Награда не зависит от прибыли и не требует реальных сделок.','The game reviews your decision. The reward does not depend on profit and needs no real trades.','Ойын шешіміңді талдайды. Сыйлық пайдаға байланысты емес және нақты мәміле қажет етпейді.'],
+btnGotIt:['Понятно','Got it','Түсінікті'],
+b0:['Золотой Колос','Golden Ear','Алтын Масақ'],
+b1:['Тихая Заводь','Quiet Cove','Тымық Шығанақ'],
+b2:['Мёд Алтын','Altyn Honey','Алтын Бал'],
+c0:['Степь Энерджи','Steppe Energy','Жайлау Энерджи'],
+c1:['Алма Фарма','Alma Pharma','Алма Фарма'],
+c2:['Дала Ритейл','Dala Retail','Дала Ритейл'],
+s0:['Энергетика','Energy','Энергетика'],
+s1:['Медицина','Healthcare','Медицина'],
+s2:['Торговля','Retail','Сауда'],
+distTitle1:['Собери портфель','Build a portfolio','Портфель құр'],
+distTitle2:['Собери заново','Build again','Қайта құр'],
+newsTag:['НОВОСТИ','NEWS','ЖАҢАЛЫҚТАР'],
+n1:['{0}: рекордный сезон, +34% за год','{0}: record season, +34% in a year','{0}: рекордтық маусым, бір жылда +34%'],
+n2:['{0}: расширяет мощности','{0}: expanding capacity','{0}: қуатын кеңейтуде'],
+n3:['{0}: цены на продукцию стабильны','{0}: product prices are stable','{0}: өнім бағасы тұрақты'],
+n4:['Аналитики: рост одной компании не гарантирует рост рынка','Analysts: one company\'s growth does not guarantee market growth','Талдаушылар: бір компанияның өсуі нарықтың өсуіне кепілдік бермейді'],
+n5:['Новости вымышленные, учебные','News is fictional, for training','Жаңалықтар ойдан шығарылған, оқу үшін'],
+nest:['Гнездо','Nest','Ұя'],
+mapAria:['Ферма: курочка, гнездо и три корзины','Farm: hen, nest and three baskets','Ферма: тауық, ұя және үш себет'],
+mapHint:['Тапни по полю или жми стрелки. Гнездо: берёшь яйца. Корзина: оставляешь.','Tap the field or use the arrows. Nest: pick up eggs. Basket: leave them.','Алаңды бас немесе көрсеткілерді қолдан. Ұя: жұмыртқа аласың. Себет: қалдырасың.'],
+mapAgain:[' Риск-метр открыт.',' Risk meter is on.',' Тәуекел өлшегіш қосулы.'],
+goL:['Идти влево','Move left','Солға жүру'],goU:['Идти вверх','Move up','Жоғары жүру'],goD:['Идти вниз','Move down','Төмен жүру'],goR:['Идти вправо','Move right','Оңға жүру'],
+portfolio:['Портфель','Portfolio','Портфель'],
+btnReset:['Сбросить','Reset','Тазалау'],
+btnRun:['Запустить сезон','Start season','Маусымды бастау'],
+ariaDec:['Забрать 10 яиц из корзины {0}','Take 10 eggs out of basket {0}','{0} себетінен 10 жұмыртқа алу'],
+ariaInc:['Добавить 10 яиц в корзину {0}','Add 10 eggs to basket {0}','{0} себетіне 10 жұмыртқа қосу'],
+meterEmpty:['Риск-метр: пусто','Risk meter: empty','Тәуекел өлшегіш: бос'],
+meterVal:['Крупнейшая {0}%: {1} зависимость','Largest {0}%: {1} dependence','Ең үлкені {0}%: {1} тәуелділік'],
+lvLow:['низкая','low','төмен'],lvMid:['заметная','noticeable','айтарлықтай'],lvHigh:['высокая','high','жоғары'],
+ctaCarry:['Донеси яйца до корзины','Carry the eggs to a basket','Жұмыртқаны себетке жеткіз'],
+ctaLeft:['Осталось взять: {0} яиц','Left to pick up: {0} eggs','Алуға қалды: {0} жұмыртқа'],
+ctaDone:['Все 100 яиц розданы','All 100 eggs are distributed','100 жұмыртқаның бәрі таратылды'],
+evTitle:['Что случилось в сезоне','What happened this season','Маусымда не болды'],
+cmpTitle:['Сравни результаты','Compare the results','Нәтижелерді салыстыр'],
+urgent:['СРОЧНО','URGENT','ШҰҒЫЛ'],
+urgentText:['«{0}»: проверка качества на производстве, акции −60%. Новость вымышленная.','"{0}": production quality inspection, shares −60%. Fictional news.','«{0}»: өндірістегі сапа тексерісі, акциялар −60%. Жаңалық ойдан шығарылған.'],
+eggsLeft:['Осталось яиц','Eggs left','Қалған жұмыртқа'],
+outOf:['из 100','out of 100','100-ден'],
+note:['Событие бьёт по твоей самой большой корзине. Так мы показываем худший случай.','The event hits your biggest basket. This shows the worst case.','Оқиға сенің ең үлкен себетіңе тиеді. Бұл ең нашар жағдайды көрсетеді.'],
+ev100:['У компании «{0}» случилась проблема, и её вложение упало на 60%. Все накопления зависели от одной компании. Поэтому проблема затронула весь запас.','Company "{0}" had a problem and its value fell 60%. All your savings depended on one company, so the problem hit your entire stock.','«{0}» компаниясында мәселе туындап, оның құны 60%-ға түсті. Барлық жинағың бір компанияға тәуелді болды, сондықтан мәселе бүкіл қорыңа тиді.'],
+evMajor:['Больше половины запаса лежало в корзине «{0}». Когда у компании случилась проблема, пострадала большая часть яиц: осталось <b>{1}</b> из 100.','More than half of your stock was in basket "{0}". When the company had a problem, most eggs suffered: <b>{1}</b> of 100 left.','Қордың жартысынан көбі «{0}» себетінде болды. Компанияда мәселе туғанда жұмыртқаның көбі зардап шекті: 100-ден <b>{1}</b> қалды.'],
+evMinor:['Проблема затронула одну корзину: «{0}». Потеряно {1} из 100 яиц, остальной запас цел. Убыток всё равно есть: осталось <b>{2}</b>.','The problem hit one basket: "{0}". {1} of 100 eggs were lost, the rest is safe. There is still a loss: <b>{2}</b> left.','Мәселе бір себетке тиді: «{0}». 100 жұмыртқаның {1}-і жоғалды, қалғаны аман. Шығын бәрібір бар: <b>{2}</b> қалды.'],
+bkBasket:['Корзина','Basket','Себет'],bkWas:['Было','Was','Болған'],bkNow:['Стало','Now','Қазір'],
+bkTitle:['Куда ушли яйца','Where the eggs went','Жұмыртқа қайда кетті'],
+cmpUp:['Распределение уменьшило влияние проблемы одной компании. Убыток всё равно возможен: упасть могут и другие корзины.','Spreading reduced the impact of one company\'s problem. A loss is still possible: other baskets can fall too.','Бөлу бір компания мәселесінің әсерін азайтты. Шығын бәрібір мүмкін: басқа себеттер де түсуі мүмкін.'],
+cmpDown:['В этот раз вышло хуже, чем в первый. Посмотри, в какой корзине сейчас больше всего яиц.','This time it turned out worse than the first. Look at which basket holds the most eggs now.','Бұл жолы бірінші реттен нашар шықты. Қазір қай себетте жұмыртқа көп екенін қарап көр.'],
+cmpSame:['Результат такой же: яйца лежат почти так же, как раньше. Попробуй разделить иначе.','Same result: the eggs lie much as before. Try splitting differently.','Нәтиже сол: жұмыртқа бұрынғыдай жатыр. Басқаша бөліп көр.'],
+attempts:['Попытки','Attempts','Талпыныстар'],attemptN:['Попытка {0}','Attempt {0}','{0}-талпыныс'],
+btnBreak:['Разобраться','Break it down','Талдау'],btnAgain:['Ещё раз','Again','Тағы'],
+btnNext:['Дальше','Next','Әрі қарай'],btnRedo:['Переиграть','Replay','Қайта ойнау'],btnTryElse:['Попробовать иначе','Try differently','Басқаша көру'],
+newTask:['Новая задача','New task','Жаңа тапсырма'],
+news45:['«{0}» выросла на 45% за 12 месяцев. Аналитики расходятся в прогнозах.','"{0}" rose 45% in 12 months. Analysts disagree on forecasts.','«{0}» 12 ай ішінде 45%-ға өсті. Талдаушылардың болжамдары әртүрлі.'],
+termText:['Учебный счёт: <b>100 000 ₸</b>. Перед тобой три вымышленные компании из разных отраслей. Составь портфель. Подсказок и вариантов ответа здесь нет.','Training account: <b>100,000 ₸</b>. Three fictional companies from different industries. Build a portfolio. There are no hints or answer options here.','Оқу шоты: <b>100 000 ₸</b>. Алдыңда әртүрлі салалардағы үш ойдан шығарылған компания. Портфель құр. Мұнда кеңес те, жауап нұсқалары да жоқ.'],
+months:['за 12 мес.:','12 months:','12 ай:'],
+distributed:['Распределено {0} из {1} ₸','Allocated {0} of {1} ₸','{0} / {1} ₸ бөлінді'],
+over:['Перебор на {0} ₸. Уменьши вложения.','Over by {0} ₸. Reduce the amounts.','{0} ₸ артық. Сомаларды азайт.'],
+left:['Осталось распределить {0} ₸','{0} ₸ left to allocate','Бөлуге {0} ₸ қалды'],
+exact:['Ровно 100 000 ₸. Можно составлять портфель.','Exactly 100,000 ₸. You can build the portfolio.','Дәл 100 000 ₸. Портфельді құруға болады.'],
+btnDont:['Не понимаю','I don\'t get it','Түсінбеймін'],btnBuild:['Составить портфель','Build portfolio','Портфель құру'],
+errZero:['Введи суммы для компаний. Всего нужно распределить 100 000 ₸.','Enter amounts for the companies. 100,000 ₸ in total must be allocated.','Компаниялар үшін сомаларды енгіз. Барлығы 100 000 ₸ бөлу керек.'],
+errOver:['Сумма больше счёта на {0} ₸. Уменьши вложения.','The total exceeds the account by {0} ₸. Reduce the amounts.','Сома шоттан {0} ₸ артық. Сомаларды азайт.'],
+errUnder:['Осталось распределить {0} ₸. Нужно использовать весь учебный счёт.','{0} ₸ left to allocate. You must use the whole training account.','Бөлуге {0} ₸ қалды. Оқу шотының бәрін пайдалану керек.'],
+hintTitle:['Подсказка-аналогия','Analogy hint','Ұқсастық кеңесі'],
+hintText:['Вспомни ферму: что стало с яйцами, когда почти все лежали в одной корзине?','Remember the farm: what happened to the eggs when almost all were in one basket?','Фермаңды еске түсір: жұмыртқаның бәрі дерлік бір себетте жатқанда не болды?'],
+hintSmall:['Правильных вариантов здесь нет. Есть условия задачи, и решение остаётся за тобой.','There are no right options here. There are the task\'s conditions, and the decision is yours.','Мұнда дұрыс нұсқалар жоқ. Тапсырманың шарттары бар, шешім өзіңде.'],
+btnOk:['Понятно, решаю сам','Got it, I\'ll decide','Түсінікті, өзім шешемін'],
+yourPf:['Твой портфель','Your portfolio','Сенің портфелің'],
+colCompany:['Компания','Company','Компания'],colAmount:['Сумма','Amount','Сома'],colShare:['Доля','Share','Үлес'],
+question:['Вопрос','Question','Сұрақ'],
+qText:['Если крупнейшее вложение потеряет половину стоимости, сколько ₸ останется в портфеле?','If the largest holding loses half its value, how many ₸ will remain in the portfolio?','Ең ірі салым құнының жартысын жоғалтса, портфельде қанша ₸ қалады?'],
+qPh:['Твой ответ','Your answer','Сенің жауабың'],
+btnDK:['Не знаю','I don\'t know','Білмеймін'],btnCheck:['Проверить','Check','Тексеру'],
+calc:['Самое большое вложение: <b>{0}</b>, {1} ₸ ({2}%). Половина этой суммы: {3} ₸. В портфеле останется {4} − {3} = <b>{5} ₸</b>.','Largest holding: <b>{0}</b>, {1} ₸ ({2}%). Half of that: {3} ₸. The portfolio keeps {4} − {3} = <b>{5} ₸</b>.','Ең ірі салым: <b>{0}</b>, {1} ₸ ({2}%). Оның жартысы: {3} ₸. Портфельде {4} − {3} = <b>{5} ₸</b> қалады.'],
+fbNum:['<b>Введи число</b>, например 85000.','<b>Enter a number</b>, e.g. 85000.','<b>Сан енгіз</b>, мысалы 85000.'],
+fbOk:['Верно.','Correct.','Дұрыс.'],fbTogether:['Разберём вместе.','Let\'s go through it together.','Бірге талдайық.'],
+fbWrong:['<b>Не сходится.</b> Найди самое большое вложение и посчитай, что останется после падения на 50%. Попробуй ещё раз.','<b>It does not add up.</b> Find the largest holding and calculate what remains after a 50% drop. Try again.','<b>Сәйкес келмейді.</b> Ең ірі салымды тауып, 50% түскеннен кейін не қалатынын есепте. Қайта көр.'],
+btnToResult:['К итогам','To the results','Қорытындыға'],
+rTitle:['Разбор решения','Review of your decision','Шешімді талдау'],
+rDep:['Зависимость от одной компании','Dependence on one company','Бір компанияға тәуелділік'],
+rBig:['Крупнейшее вложение: <b>{0}</b>, {1} ₸.','Largest holding: <b>{0}</b>, {1} ₸.','Ең ірі салым: <b>{0}</b>, {1} ₸.'],
+meterAria:['Доля крупнейшего вложения {0} процентов','Share of the largest holding: {0} percent','Ең ірі салымның үлесі: {0} пайыз'],
+zUp40:['до 40%','up to 40%','40%-ға дейін'],zMid:['40–60%','40–60%','40–60%'],zOver60:['выше 60%','over 60%','60%-дан жоғары'],
+rLow:['Ни одна компания не занимает больше 40% портфеля. Если крупнейшая потеряет 50%, портфель потеряет {0}%. Убыток всё равно возможен.','No company takes more than 40% of the portfolio. If the largest loses 50%, the portfolio loses {0}%. A loss is still possible.','Ешбір компания портфельдің 40%-ынан көп емес. Ең ірісі 50% жоғалтса, портфель {0}% жоғалтады. Шығын бәрібір мүмкін.'],
+rMid:['Одна компания занимает {0}% портфеля. Если она потеряет 50%, портфель потеряет {1}% всех денег.','One company takes {0}% of the portfolio. If it loses 50%, the portfolio loses {1}% of all money.','Бір компания портфельдің {0}%-ын алады. Ол 50% жоғалтса, портфель барлық ақшаның {1}%-ын жоғалтады.'],
+rHigh:['Больше половины денег в одной компании: {0}%. Если она потеряет 50%, портфель потеряет {1}%. Это как большая корзина на ферме.','More than half of the money is in one company: {0}%. If it loses 50%, the portfolio loses {1}%. It is like the big basket on the farm.','Ақшаның жартысынан көбі бір компанияда: {0}%. Ол 50% жоғалтса, портфель {1}% жоғалтады. Бұл фермадағы үлкен себет сияқты.'],
+rNoIdeal:['Единственного правильного портфеля нет. Важно видеть зависимость и выбирать её осознанно.','There is no single right portfolio. What matters is seeing the dependence and choosing it consciously.','Жалғыз дұрыс портфель жоқ. Тәуелділікті көріп, оны саналы таңдау маңызды.'],
+rewardTitle:['Награда за разбор','Reward for the review','Талдау үшін сыйлық'],
+rewardNote:['Награда не зависит от прибыли и не требует реальной сделки.','The reward does not depend on profit and needs no real trade.','Сыйлық пайдаға байланысты емес және нақты мәміле қажет етпейді.'],
+in7:['Через 7 дней','In 7 days','7 күннен кейін'],
+in7Text:['{0} курочка пришлёт короткую задачу на тот же навык, но в другой обёртке. Так мы проверим, что знание осталось.','On {0} the hen will send a short task on the same skill in a different wrapper. This checks that the knowledge stuck.','{0} тауық сол дағдыға арналған қысқа тапсырманы басқа түрде жібереді. Осылай білімнің қалғанын тексереміз.'],
+saved:['Что мы сохраняем для метрик','What we save for metrics','Метрикалар үшін нені сақтаймыз'],
+chkTitle:['Проверь себя','Test yourself','Өзіңді тексер'],
+chkQ:['Верно ли: если распределить деньги по нескольким компаниям, убытка точно не будет?','True or false: if you spread money across several companies, there will definitely be no loss?','Дұрыс па: ақшаны бірнеше компанияға таратсаң, шығын міндетті түрде болмайды?'],
+btnTrue:['Верно','True','Дұрыс'],btnFalse:['Неверно','False','Бұрыс'],
+chkRight:['<b>Да, неверно.</b> Распределение снижает зависимость от одной компании, но убыток возможен: упасть могут сразу несколько компаний или весь рынок.','<b>Yes, false.</b> Spreading reduces dependence on one company, but a loss is possible: several companies or the whole market can fall at once.','<b>Иә, бұрыс.</b> Тарату бір компанияға тәуелділікті азайтады, бірақ шығын мүмкін: бірнеше компания немесе бүкіл нарық бірге түсуі мүмкін.'],
+chkWrong:['<b>Не совсем.</b> Распределение снижает зависимость от одной компании, но не гарантирует отсутствие убытка. Упасть могут сразу несколько компаний или весь рынок.','<b>Not quite.</b> Spreading reduces dependence on one company but does not guarantee no loss. Several companies or the whole market can fall at once.','<b>Дәл олай емес.</b> Тарату бір компанияға тәуелділікті азайтады, бірақ шығынның болмауына кепілдік бермейді. Бірнеше компания немесе бүкіл нарық бірге түсуі мүмкін.'],
+accHat:['Шляпа','Hat','Қалпақ'],accCrown:['Корона','Crown','Тәж'],accShades:['Очки','Shades','Көзілдірік'],
+btnRestart:['Играть заново','Play again','Қайта ойнау'],
+kvGroup:['Группа','Group','Топ'],kvGroupVal:['игра (демо)','game (demo)','ойын (демо)'],
+kvAttempts:['Попыток на ферме','Attempts on the farm','Фермадағы талпыныс'],
+kvFirst:['Первое распределение','First allocation','Бірінші бөлу'],kvLast:['Последнее распределение','Last allocation','Соңғы бөлу'],
+kvHint:['Подсказка «Не понимаю»','"I don\'t get it" hint','«Түсінбеймін» кеңесі'],yes:['да','yes','иә'],no:['нет','no','жоқ'],
+kvShare:['Доля крупнейшей позиции','Share of largest position','Ең ірі позиция үлесі'],
+kvQ:['Ответ о последствиях','Answer on consequences','Салдар туралы жауап'],
+kvQrev:['показан расчёт','calculation shown','есеп көрсетілді'],kvQok:['верно, попыток: {0}','correct, attempts: {0}','дұрыс, талпыныс: {0}'],
+kvMis:['Ответ «убытка не будет»','Answer "no loss guaranteed"','«Шығын болмайды» жауабы'],
+kvMisNone:['ещё нет','not yet','әлі жоқ'],kvAgree:['согласился','agreed','келісті'],kvDisagree:['не согласился','disagreed','келіспеді'],
+lsTitle:['Мини-урок','Mini lesson','Шағын сабақ'],btnSkip:['Пропустить','Skip','Өткізу'],btnNextL:['Дальше','Next','Әрі қарай'],btnPlay:['Играть','Play','Ойнау'],
+ls1t:['Что такое акция','What is a stock','Акция деген не'],
+ls1:['Подруга завела 100 кур и открыла ферму-бизнес. Ты говоришь: «Хочу 1 курицу». Она: «Окей, теперь ты владеешь 1% моей фермы». Это акция: ты купила маленький кусочек компании. Если ферма зарабатывает, часть дохода твоя. Если дела идут плохо, твоя доля дешевеет.','Your friend got 100 hens and started a farm business. You say: "I want 1 hen." She says: "Okay, now you own 1% of my farm." That is a stock: you bought a small piece of a company. If the farm earns money, part of the income is yours. If business goes badly, your share loses value.','Құрбың 100 тауық алып, ферма бизнесін ашты. Сен: «Маған 1 тауық керек» дейсің. Ол: «Жарайды, енді сен менің фермамның 1%-ының иесісің». Бұл — акция: сен компанияның кішкентай бөлігін сатып алдың. Ферма табыс тапса, табыстың бір бөлігі сенікі. Іс нашар жүрсе, үлесің арзандайды.'],
+ls2t:['Инвестиция и портфель','Investing and portfolio','Инвестиция және портфель'],
+ls2:['Инвестиция: ты отдаёшь деньги сегодня, чтобы они принесли больше завтра. Купила акции нескольких компаний, получился портфель. В игре корзина это компания, а все корзины вместе это твой портфель. Готовая большая корзина из многих компаний называется ETF.','Investing: you put money in today so it can bring more tomorrow. Buy shares of several companies and you have a portfolio. In the game a basket is a company and all baskets together are your portfolio. A ready-made big basket of many companies is called an ETF.','Инвестиция: ақшаңды бүгін салып, ертең одан көбірек алуды көздейсің. Бірнеше компанияның акциясын алсаң, портфель шығады. Ойында себет — компания, ал барлық себет бірге — сенің портфелің. Көптеген компаниялардан тұратын дайын үлкен себет ETF деп аталады.'],
+ls3t:['Не клади все яйца в одну корзину','Do not put all eggs in one basket','Барлық жұмыртқаны бір себетке салма'],
+ls3:['У тебя одно яйцо. Уронила, и ты без яйца. А если в корзине 100 разных яиц и одно разбилось, ничего страшного. Это диверсификация: ты не зависишь от одной компании. Но убыток всё равно возможен: корзину может смыть целиком.','You have one egg. Drop it and you are left with nothing. But if the basket holds 100 different eggs and one breaks, no big deal. That is diversification: you do not depend on one company. A loss is still possible: the whole basket can be swept away.','Сенде бір жұмыртқа бар. Түсіріп алсаң, ештеңесіз қаласың. Ал себетте 100 түрлі жұмыртқа болып, біреуі сынса, онша қорқынышты емес. Бұл — диверсификация: сен бір компанияға тәуелді емессің. Бірақ шығын бәрібір мүмкін: себетті түгел алып кетуі мүмкін.'],
+ls4t:['Цена меняется','Prices change','Баға өзгереді'],
+ls4:['Цены акций растут и падают. Никто не знает заранее, у какой компании случится проблема. Поэтому в игре ты сам решаешь, как разложить яйца, а потом смотришь, что произошло.','Stock prices go up and down. Nobody knows in advance which company will run into trouble. So in the game you decide how to place the eggs, then see what happened.','Акция бағасы өседі де, түседі де. Қай компанияда мәселе болатынын ешкім алдын ала білмейді. Сондықтан ойында жұмыртқаны қалай тарату керегін өзің шешесің, содан кейін не болғанын көресің.'],
+tabRules:['Правила','Rules','Ережелер'],tabTerms:['Термины','Terms','Терминдер'],
+termsTitle:['Термины на пальцах','Terms in plain words','Терминдер қарапайым тілде'],
+tmT0:['Акция','Stock','Акция'],tmT1:['ETF','ETF','ETF'],tmT2:['Диверсификация','Diversification','Диверсификация'],
+tmT3:['Сложный процент','Compound interest','Күрделі пайыз'],tmT4:['Инфляция','Inflation','Инфляция'],tmT5:['Облигация','Bond','Облигация'],
+tm0:['Подруга завела 100 кур и открыла ферму-бизнес. Ты говоришь: «Хочу 1 курицу». Она: «Окей, теперь ты владеешь 1% моей фермы». Это акция: ты купила маленький кусочек компании.','Your friend got 100 hens and started a farm business. You say: "I want 1 hen." She says: "Okay, now you own 1% of my farm." That is a stock: you bought a small piece of a company.','Құрбың 100 тауық алып, ферма бизнесін ашты. Сен: «Маған 1 тауық керек» дейсің. Ол: «Жарайды, енді сен менің фермамның 1%-ының иесісің». Бұл — акция: сен компанияның кішкентай бөлігін сатып алдың.'],
+tm1:['Ты пришла на рынок за яйцами. Но там не одно яйцо, а огромная корзина: яйца от птицефермы, рыбхоза, пасеки и ещё 1 000 ферм. Ты говоришь: «Не хочу выбирать каждое яйцо. Дайте корзину целиком». Корзина целиком это ETF.','You went to the market for eggs. But there is not one egg, there is a huge basket: eggs from a poultry farm, a fish farm, an apiary and 1,000 more farms. You say: "I don\'t want to pick every egg. Give me the whole basket." The whole basket is an ETF.','Сен базарға жұмыртқа алуға бардың. Бірақ онда бір жұмыртқа емес, үлкен себет тұр: құс фабрикасының, балық шаруашылығының, омартаның және тағы 1 000 фермының жұмыртқалары. Сен: «Әр жұмыртқаны таңдағым келмейді. Себетті түгел беріңіз» дейсің. Түгел себет — ETF.'],
+tm2:['У тебя всего одно яйцо. Уронила, и ты без яйца. Если в корзине 100 разных яиц и одно разбилось, ничего страшного. Это диверсификация. Но корзину может смыть целиком: так падает весь рынок, и убыток всё равно возможен.','You have only one egg. Drop it and you are left with nothing. If your basket holds 100 different eggs and one breaks, no big deal. That is diversification. But the whole basket can be swept away: that is the whole market falling, and a loss is still possible.','Сенде бар болғаны бір жұмыртқа. Түсіріп алсаң, ештеңесіз қаласың. Себетте 100 түрлі жұмыртқа болып, біреуі сынса, онша қорқынышты емес. Бұл — диверсификация. Бірақ себетті түгел алып кетуі мүмкін: бұл бүкіл нарықтың түсуі, шығын бәрібір мүмкін.'],
+tm3:['Ты положила одно яйцо в инкубатор. Через год вылупилась курочка и снесла ещё одно яйцо. Теперь их 2. Ты не съела второе, а тоже положила в инкубатор. Теперь яйца несут новые яйца. Это сложный процент: доход приносит новый доход. Ему нужно время.','You put one egg in an incubator. A year later a hen hatched and laid another egg. Now you have 2. You did not eat the second one, you put it in the incubator too. Now eggs produce new eggs. That is compound interest: income earns new income. It needs time.','Сен бір жұмыртқаны инкубаторға салдың. Бір жылдан кейін тауық шығып, тағы бір жұмыртқа салды. Енді екеу. Екіншісін жемей, оны да инкубаторға салдың. Енді жұмыртқалар жаңа жұмыртқа береді. Бұл — күрделі пайыз: табыс жаңа табыс әкеледі. Оған уақыт керек.'],
+tm4:['Сегодня у тебя 10 яиц. Раньше мороженое стоило 5 яиц, и ты могла купить 2. Через несколько лет оно стоит 10 яиц, и хватает на 1. Яиц не стало меньше, но каждое яйцо покупает меньше. Это инфляция.','Today you have 10 eggs. Ice cream used to cost 5 eggs, so you could buy 2. A few years later it costs 10 eggs, so you can buy 1. You still have 10 eggs, but each egg buys less. That is inflation.','Бүгін сенде 10 жұмыртқа бар. Бұрын балмұздақ 5 жұмыртқа тұратын, сен 2-еуін ала алатынсың. Бірнеше жылдан кейін ол 10 жұмыртқа тұрады, 1-еуін ғана аласың. Жұмыртқа азайған жоқ, бірақ әр жұмыртқаның сатып алу күші төмендеді. Бұл — инфляция.'],
+tm5:['Подруга хочет открыть лавку, но ей не хватает 100 яиц. Она говорит: «Дай 100 яиц сейчас, через год верну 110». Ты даёшь. Ты не совладелица лавки, ты просто дала яйца в долг. Это облигация. Риск в том, что подруга может не вернуть долг.','Your friend wants to open a shop but is short 100 eggs. She says: "Lend me 100 eggs now, I will return 110 in a year." You lend them. You do not co-own the shop, you simply lent the eggs. That is a bond. The risk is that your friend may not repay.','Құрбың дүкен ашқысы келеді, бірақ оған 100 жұмыртқа жетпейді. Ол: «Қазір 100 жұмыртқа бер, бір жылдан кейін 110 қайтарамын» дейді. Сен бересің. Сен дүкеннің серіктесі емессің, жай ғана жұмыртқаны қарызға бердің. Бұл — облигация. Тәуекел: құрбың қарызды қайтармауы мүмкін.'],
+tmG0:['В игре: каждая корзина это одна компания, то есть акция.','In the game: each basket is one company, i.e. a stock.','Ойында: әр себет бір компания, яғни акция.'],
+tmG1:['В игре такой корзины нет: она была бы готовым набором многих компаний.','There is no such basket in the game: it would be a ready-made set of many companies.','Ойында мұндай себет жоқ: ол көптеген компаниялардың дайын жиынтығы болар еді.'],
+tmG2:['В игре: раздай яйца по разным корзинам и сравни попытки.','In the game: spread the eggs across baskets and compare attempts.','Ойында: жұмыртқаны әртүрлі себетке таратып, талпыныстарды салыстыр.'],
+termsCardTitle:['Термины инвестора','Investor terms','Инвестор терминдері'],
+termsCardText:['Акция, ETF, диверсификация, сложный процент, инфляция и облигация на примерах с фермой.','Stock, ETF, diversification, compound interest, inflation and bond, explained with farm examples.','Акция, ETF, диверсификация, күрделі пайыз, инфляция және облигация ферма мысалдарымен.'],
+back:['Назад','Back','Артқа'],menu:['Меню','Menu','Мәзір'],btnTerms:['Открыть термины','Open terms','Терминдерді ашу'],
+kvDone:['Сценарий завершён','Scenario completed','Сценарий аяқталды'],kvWeek:['Задача через 7 дней','Task in 7 days','7 күннен кейінгі тапсырма']
+};
+function t(k){var a=T[k];var s=a?a[LI]:k;for(var i=1;i<arguments.length;i++)s=s.split('{'+(i-1)+'}').join(arguments[i]);return s;}
+function bn(i){return t('b'+i);} function cn(i){return t('c'+i);}
+
+var COMPANIES=[
+  {tk:'STEP',ch:'+45%',bars:[8,9,9,11,12,14,15,18,20,22,26,28]},
+  {tk:'ALMF',ch:'+12%',bars:[14,15,14,16,15,17,16,18,17,18,19,19]},
+  {tk:'DALR',ch:'+6%',bars:[16,17,16,16,17,17,16,18,17,17,18,18]}
+];
+var TOTAL=100000;
+
+function fresh(){return {step:0,phase:'play',cur:[0,0,0],runs:[],c5:['','',''],hint:false,qTries:0,qOk:false,qRev:false,mis:null,acc:null,port:null,help:false,helpTab:'rules',lesson:null,lang:LANGS[LI]};}
+var S=fresh();
+var H=[];
+function snap(){H.push(JSON.stringify(S));if(H.length>60)H.shift();}
+function back(){
+  if(!H.length)return;
+  var lg=S.lang,ac=S.acc,old=JSON.parse(H.pop());
+  S=Object.assign(fresh(),old);S.lang=lg;S.acc=ac;
+  var m=document.querySelector('.modal');if(m)m.remove();
+  $v.scrollTop=0;render();
+}
+
+var $v=document.getElementById('view'),$c=document.getElementById('cta'),$l=document.getElementById('lbl'),$p=document.getElementById('pips'),$ph=document.getElementById('phone');
+function fmt(n){return Math.round(n).toLocaleString(LI===1?'en-US':'ru-RU').replace(/[  ]/g,' ');}
+function sum(a){return a.reduce(function(s,x){return s+x;},0);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function reduced(){return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
+
+function hen(scale){return spr(henRows(S.acc),scale||3,'hen');}
+function bubble(x){return '<div class="bubble">'+hen(3)+'<div class="say px">'+x+'</div></div>';}
+function eggs(n,sc){var k=Math.round(n/10),s='',i;for(i=0;i<k;i++)s+=spr(EGG,sc||2);return s;}
+
+function runEvent(alloc){
+  var aff=0,i; for(i=1;i<3;i++)if(alloc[i]>alloc[aff])aff=i;
+  var after=alloc.map(function(a,j){return j===aff?a*0.4:a;});
+  return {alloc:alloc.slice(),aff:aff,after:after,final:sum(after)};
+}
+
+function isHome(){return S.step===0&&!S.help&&(S.lesson===null||S.lesson===undefined);}
+function hud(){
+  if(isHome()){$l.innerHTML='<span>'+t('menu')+'</span>';$p.innerHTML='';document.getElementById('tag').textContent=t('tag');document.getElementById('homeBtn').textContent=t('menu').toUpperCase();[].forEach.call(document.querySelectorAll('.lg'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===LANGS[LI]);});return;}
+  document.getElementById('homeBtn').textContent=t('menu').toUpperCase();
+  var n=S.step+1; $l.innerHTML='<button class="bkbtn" data-act="back" aria-label="'+esc(t('back'))+'"'+(H.length?'':' disabled style="visibility:hidden"')+'>'+spr(ARR.left,2)+'<span>'+t('back')+'</span></button><span>'+t('step',n)+'</span>';
+  var h='';for(var i=1;i<=6;i++)h+='<span class="pip '+(i<n?'done':i===n?'now':'')+'"></span>';
+  $p.innerHTML=h;
+  document.getElementById('tag').textContent=t('tag');
+  [].forEach.call(document.querySelectorAll('.lg'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===LANGS[LI]);});
+}
+
+function vIntro(){
+  $v.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">'+
+   '<h1>'+t('title1')+'<br><em>'+t('title2')+'</em></h1>'+
+   '<div class="meadow"><span class="sun"></span>'+hen(8)+'<span class="e1">'+spr(EGG,4)+'</span><span class="e2">'+spr(EGG,4)+'</span><span class="e3">'+spr(EGG,3)+'</span></div>'+
+   '<div class="menu"><button class="btn" data-act="start">'+t('btnPlay')+'</button>'+
+   '<button class="btn alt" data-act="help">'+t('btnHelp')+'</button>'+
+   '<button class="btn alt" data-act="terms">'+t('tabTerms')+'</button></div>'+
+   '<p class="small">'+t('introNote')+'</p></div>';
+  $c.innerHTML='';
+}
+
+function lessonArt(i){
+  var h='',k;
+  if(i===0){for(k=0;k<6;k++)h+=spr(henRows(null),2);h+='<b class="artlab">1 / 100 = 1%</b>';}
+  else if(i===1){h=[0,1,2].map(function(j){return '<div class="aitem">'+spr(BASKET,3)+'<span>'+bn(j)+'</span></div>';}).join('');}
+  else if(i===2){h='<div class="aitem">'+spr(CRACK,5)+'<span>1</span></div><div class="aitem">'+spr(BASKET,4)+'<span>100</span></div>';}
+  else{h='<div class="aitem">'+sparkHTML(COMPANIES[0].bars)+spr(ARR.up,3)+'</div><div class="aitem">'+sparkHTML(COMPANIES[0].bars.slice().reverse())+spr(ARR.down,3)+'</div>';}
+  return '<div class="art px">'+h+'</div>';
+}
+function vLesson(){
+  var i=S.lesson;
+  $v.innerHTML='<h2 class="h">'+t('lsTitle')+' '+(i+1)+'/4</h2>'+lessonArt(i)+'<div class="card px"><h3>'+t('ls'+(i+1)+'t')+'</h3><p>'+t('ls'+(i+1))+'</p></div>';
+  $c.innerHTML='<div class="ctaMsg"><button class="lnk" data-act="lskip">'+t('btnSkip')+'</button></div><div class="row"><button class="btn alt" data-act="back">'+t('back')+'</button><button class="btn" data-act="lnext">'+t(i<3?'btnNextL':'btnPlay')+'</button></div>';
+}
+function vHelp(){
+  var tab=S.helpTab||'rules';
+  var tb='<div class="row" style="gap:8px">'+['rules','terms'].map(function(k){return '<button class="btn alt'+(tab===k?' pick':'')+'" data-act="tab" data-v="'+k+'">'+t(k==='rules'?'tabRules':'tabTerms')+'</button>';}).join('')+'</div>';
+  var body='',i;
+  if(tab==='rules'){
+    var keys=[['h1t','h1'],['h2t','h2'],['h3t','h3'],['h4t','h4'],['h5t','h5'],['h6t','h6']];
+    body=keys.map(function(k){return '<div class="card px"><h3>'+t(k[0])+'</h3><p>'+t(k[1])+'</p></div>';}).join('');
+  }else{
+    for(i=0;i<6;i++)body+='<div class="card px"><h3 style="display:flex;align-items:center;gap:8px">'+spr(EGG,2)+t('tmT'+i)+'</h3><p>'+t('tm'+i)+'</p>'+(i<3?'<p class="small" style="margin-top:8px"><b>'+t('tmG'+i)+'</b></p>':'')+'</div>';
+  }
+  $v.innerHTML='<h2 class="h">'+t(tab==='rules'?'helpTitle':'termsTitle')+'</h2>'+tb+body;
+  $c.innerHTML='<div class="row"><button class="btn" data-act="helpClose">'+t('btnGotIt')+'</button></div>';
+}
+
+var MW=180,MH=130,NEST={x:90,y:100},ST=[{x:30,y:36},{x:90,y:36},{x:150,y:36}],ZR=20;
+var ARR={up:["...K...","..KKK..",".KKKKK.","KKKKKKK"],down:["KKKKKKK",".KKKKK.","..KKK..","...K..."],
+  left:["...K","..KK",".KKK","KKKK",".KKK","..KK","...K"],right:["K...","KK..","KKK.","KKKK","KKK.","KK..","K..."]};
+var G={on:false,x:90,y:100,tx:null,ty:null,face:1,t:0,acc:0,moving:false,keys:{},dp:{},raf:0,last:0,ctx:null,cvs:null,bg:null};
+function pool(){return 100-sum(S.cur)-S.carry;}
+function stopGame(){G.on=false;if(G.raf)cancelAnimationFrame(G.raf);G.raf=0;G.keys={};G.dp={};}
+function pxCircle(x,cx,cy,r){for(var dy=-r;dy<=r;dy++){var w=Math.floor(Math.sqrt(r*r-dy*dy));x.fillRect(cx-w,cy+dy,2*w+1,1);}}
+function makeBg(){
+  var c=document.createElement('canvas');c.width=MW;c.height=MH;var x=c.getContext('2d'),tx,ty,i;
+  for(ty=0;ty<MH/10;ty++)for(tx=0;tx<MW/10;tx++){x.fillStyle=(tx+ty)%2?'#5cbb57':'#66c760';x.fillRect(tx*10,ty*10,10,10);}
+  x.fillStyle='#3d9a45';for(i=0;i<46;i++){var px=(i*53)%MW,py=(i*97)%MH;x.fillRect(px,py,3,1);x.fillRect(px+1,py-1,1,1);}
+  x.fillStyle='#cfa86e';ST.forEach(function(s){x.fillRect(s.x-22,s.y-12,44,34);});
+  pxCircle(x,NEST.x,NEST.y,17);
+  x.fillStyle='#b8905a';pxCircle(x,NEST.x,NEST.y,12);
+  x.fillStyle='#10291a';for(i=0;i<MW;i+=9){x.fillRect(i,0,5,6);}x.fillRect(0,5,MW,1);
+  return c;
+}
+function newsLine(){return [t('n1',bn(0)),t('n2',bn(1)),t('n3',bn(2)),t('n4'),t('n5')].join('  •  ');}
+function vDist(){
+  var again=S.runs.length>0;
+  var labs=ST.map(function(s,i){return '<span class="lab" style="left:'+(s.x/MW*100)+'%;top:'+((s.y-27)/MH*100)+'%">'+bn(i)+'<b id="lv'+i+'">0</b></span>';}).join('')+
+    '<span class="lab" style="left:'+(NEST.x/MW*100)+'%;top:'+((NEST.y+17)/MH*100)+'%">'+t('nest')+'<b id="lp">100</b></span><span id="carry"></span>';
+  var rows=[0,1,2].map(function(i){
+    return '<div class="srow"><span>'+bn(i)+'</span><span class="cnt" id="sv'+i+'">0</span>'+
+      '<button class="sbtn" data-act="dec" data-i="'+i+'" aria-label="'+esc(t('ariaDec',bn(i)))+'">−</button>'+
+      '<button class="sbtn" data-act="inc" data-i="'+i+'" aria-label="'+esc(t('ariaInc',bn(i)))+'">+</button>'+
+      '<div class="bar"><i id="sb'+i+'" style="width:0%"></i></div></div>';
+  }).join('');
+  var dirs={left:'goL',up:'goU',down:'goD',right:'goR'};
+  $v.innerHTML='<h2 class="h">'+t(again?'distTitle2':'distTitle1')+'</h2>'+
+   '<div class="ticker"><span class="tt">'+t('newsTag')+'</span><div class="tw"><span class="tm">'+esc(newsLine())+'</span></div></div>'+
+   '<div class="map" id="map"><canvas id="cv" width="'+MW+'" height="'+MH+'" aria-label="'+esc(t('mapAria'))+'"></canvas>'+labs+'</div>'+
+   '<p class="small">'+t('mapHint')+(again?t('mapAgain'):'')+'</p>'+
+   '<div class="dpad">'+['left','up','down','right'].map(function(d){return '<button class="dp" data-dir="'+d+'" aria-label="'+esc(t(dirs[d]))+'">'+spr(ARR[d],4)+'</button>';}).join('')+'</div>'+
+   '<div class="strip px card"><div class="shd"><span>'+t('portfolio')+'</span><b id="mt"></b></div>'+rows+'</div>';
+  $c.innerHTML='<div class="ctaMsg" id="ctaMsg"></div><div class="row"><button class="btn alt" data-act="reset">'+t('btnReset')+'</button><button class="btn" id="runBtn" data-act="run" disabled>'+t('btnRun')+'</button></div>';
+  S.carry=0;G.x=NEST.x;G.y=NEST.y-26;G.tx=null;G.face=1;G.on=true;G.last=0;G.cvs=document.getElementById('cv');G.ctx=G.cvs.getContext('2d');G.ctx.imageSmoothingEnabled=false;G.bg=G.bg||makeBg();
+  hud2();G.raf=requestAnimationFrame(loop);
+}
+function hud2(){
+  var p=pool(),i;
+  var lp=document.getElementById('lp');if(!lp)return;lp.textContent=p;
+  for(i=0;i<3;i++){document.getElementById('lv'+i).textContent=S.cur[i];document.getElementById('sv'+i).textContent=S.cur[i];document.getElementById('sb'+i).style.width=S.cur[i]+'%';}
+  var mt=document.getElementById('mt'),mx=Math.max.apply(null,S.cur),tot=sum(S.cur);
+  if(mt)mt.textContent=S.runs.length===0?'':(tot===0?t('meterEmpty'):t('meterVal',Math.round(mx/tot*100),t(mx/tot<=0.4?'lvLow':mx/tot<=0.6?'lvMid':'lvHigh')));
+  var msg=document.getElementById('ctaMsg'),btn=document.getElementById('runBtn');
+  msg.textContent=S.carry>0?t('ctaCarry'):(p>0?t('ctaLeft',p):t('ctaDone'));
+  btn.disabled=!(p===0&&S.carry===0);
+}
+function loop(ts){
+  if(!G.on)return;
+  if(!G.last)G.last=ts;var dt=Math.min(.05,(ts-G.last)/1000);G.last=ts;G.t+=dt;
+  var dx=0,dy=0,k=G.keys,d=G.dp;
+  if(k.ArrowLeft||k.KeyA||d.left)dx-=1;if(k.ArrowRight||k.KeyD||d.right)dx+=1;
+  if(k.ArrowUp||k.KeyW||d.up)dy-=1;if(k.ArrowDown||k.KeyS||d.down)dy+=1;
+  if(dx||dy)G.tx=null;
+  else if(G.tx!==null){var ex=G.tx-G.x,ey=G.ty-G.y,dd=Math.hypot(ex,ey);if(dd<1.5)G.tx=null;else{dx=ex/dd;dy=ey/dd;}}
+  G.moving=!!(dx||dy);
+  if(G.moving){var l=Math.hypot(dx,dy)||1;G.x+=dx/l*64*dt;G.y+=dy/l*64*dt;if(dx)G.face=dx>0?1:-1;}
+  G.x=Math.max(10,Math.min(MW-10,G.x));G.y=Math.max(24,Math.min(MH-3,G.y));
+  G.acc+=dt;
+  if(G.acc>=.06){
+    G.acc=0;var did=false,i;
+    if(Math.hypot(G.x-NEST.x,G.y-NEST.y)<16){if(pool()>0&&S.carry<30){S.carry++;did=true;}}
+    else for(i=0;i<3;i++){if(S.carry>0&&Math.hypot(G.x-ST[i].x,G.y-(ST[i].y+10))<ZR){S.cur[i]++;S.carry--;did=true;break;}}
+    if(did)hud2();
+  }
+  draw();
+  G.raf=requestAnimationFrame(loop);
+}
+function draw(){
+  var x=G.ctx,i;if(!x)return;
+  x.drawImage(G.bg,0,0);
+  for(i=0;i<3;i++){
+    var s=ST[i],near=Math.hypot(G.x-s.x,G.y-(s.y+10))<ZR&&S.carry>0;
+    if(near){x.fillStyle='rgba(255,207,63,.45)';pxCircle(x,s.x,s.y+10,ZR-4);}
+    x.drawImage(cv(BASKET),Math.round(s.x-18),Math.round(s.y-12),36,18);
+    var ne=Math.min(5,Math.ceil(S.cur[i]/20));for(var j=0;j<ne;j++)x.drawImage(cv(EGG),Math.round(s.x-14+j*6),Math.round(s.y-17+(j%2)*2));
+  }
+  var np=pool(),nn=Math.min(6,Math.ceil(np/17)),off=[[-9,-2],[0,-4],[9,-2],[-4,3],[5,3],[0,0]];
+  if(Math.hypot(G.x-NEST.x,G.y-NEST.y)<16&&np>0&&S.carry<30){x.fillStyle='rgba(255,207,63,.45)';pxCircle(x,NEST.x,NEST.y,13);}
+  for(i=0;i<nn;i++)x.drawImage(cv(EGG),NEST.x-4+off[i][0],NEST.y-9+off[i][1]);
+  if(G.tx!==null){x.fillStyle='#ffcf3f';var tx=Math.round(G.tx),ty=Math.round(G.ty);x.fillRect(tx-2,ty,5,1);x.fillRect(tx,ty-2,1,5);}
+  var hc=cv(henRows(S.acc)),bob=G.moving?(Math.floor(G.t*10)%2):0;
+  x.save();x.translate(Math.round(G.x),Math.round(G.y));
+  x.fillStyle='rgba(16,41,26,.3)';x.fillRect(-6,-1,12,2);
+  if(G.face<0)x.scale(-1,1);
+  x.drawImage(hc,-8,-20-bob);
+  x.restore();
+  var cn=Math.min(3,Math.ceil(S.carry/10));for(i=0;i<cn;i++)x.drawImage(cv(EGG),Math.round(G.x-4),Math.round(G.y-34-i*5));
+  var cl=document.getElementById('carry');
+  if(cl){if(S.carry>0){cl.style.display='block';cl.textContent='×'+S.carry;cl.style.left=(G.x/MW*100)+'%';cl.style.top=((G.y-24-cn*5)/MH*100)+'%';}else cl.style.display='none';}
+}
+function mapTap(e){
+  var r=G.cvs.getBoundingClientRect();
+  G.tx=Math.max(10,Math.min(MW-10,(e.clientX-r.left)/r.width*MW));G.ty=Math.max(24,Math.min(MH-3,(e.clientY-r.top)/r.height*MH));
+}
+
+function fmtN(n){return String(Math.round(n));}
+function scene(r){
+  var pos=((r.aff*2+1)/6*100)+'%';
+  return '<div class="scene px"><div class="cloud" style="--x:'+pos+'">'+spr(CLOUD,5)+'<span class="bolt">'+spr(BOLT,4)+'</span></div><div class="cols">'+
+   [0,1,2].map(function(i){
+     return '<div class="col'+(i===r.aff?' hit':'')+'">'+spr(BASKET,4,'b')+(i===r.aff?'<span class="crack">'+spr(CRACK,3)+'</span>':'')+
+      '<div class="amt">'+spr(EGG,2)+'<span data-amt="'+i+'">'+fmtN(r.after[i])+'</span></div><div class="nm">'+bn(i)+'</div></div>';
+   }).join('')+'</div></div>';
+}
+function eventText(r){
+  var share=r.alloc[r.aff],nm=bn(r.aff);
+  if(share===100)return t('ev100',nm);
+  if(share>50)return t('evMajor',nm,fmtN(r.final));
+  return t('evMinor',nm,fmtN(share-r.after[r.aff]),fmtN(r.final));
+}
+function breakdown(r){
+  var h='<div class="bk"><span class="hd">'+t('bkBasket')+'</span><span class="hd">'+t('bkWas')+'</span><span class="hd">'+t('bkNow')+'</span>';
+  [0,1,2].forEach(function(i){
+    var lost=r.after[i]<r.alloc[i];
+    h+='<span>'+bn(i)+'</span><span>'+r.alloc[i]+'</span><span class="'+(lost?'loss':'')+'">'+fmtN(r.after[i])+'</span>';
+  });
+  return h+'</div>';
+}
+function vEvent(idx,compare){
+  var r=S.runs[idx];
+  var h='<h2 class="h">'+t(compare?'cmpTitle':'evTitle')+'</h2>'+'<div class="news"><span class="pill2">'+t('urgent')+'</span>'+t('urgentText',bn(r.aff))+'</div>'+scene(r)+
+    '<div class="total px"><span class="lbl">'+t('eggsLeft')+'</span><span class="big'+(r.final<70?' bad':'')+'" id="tot">'+fmtN(r.final)+'</span><span class="lbl">'+t('outOf')+'</span></div>'+
+    '<p class="note">'+t('note')+'</p>';
+  if(compare){
+    var first=S.runs[0].final,last=r.final;
+    h+=bubble(t(last>first?'cmpUp':last<first?'cmpDown':'cmpSame'))+'<div class="card px"><h3>'+t('attempts')+'</h3>'+S.runs.map(function(x,i){
+      var cls=x.final<60?'low':x.final<85?'mid':'';
+      return '<div class="cmp"><span>'+t('attemptN',i+1)+'</span><div class="bar"><i class="'+cls+'" style="width:'+x.final+'%"></i></div><b>'+fmtN(x.final)+'</b></div>'+
+        '<div class="cmp" style="margin-top:-6px"><span></span><span class="small">'+x.alloc.join(' / ')+'</span><span></span></div>';
+    }).join('')+'</div>';
+  }else h+=bubble(eventText(r));
+  h+='<div class="card px" id="bk" hidden><h3>'+t('bkTitle')+'</h3>'+breakdown(r)+'</div>';
+  $v.innerHTML=h;
+  $c.innerHTML='<div class="row"><button class="btn alt" data-act="bk">'+t('btnBreak')+'</button>'+
+    (compare?'<button class="btn alt" data-act="again">'+t('btnAgain')+'</button>':'')+
+    '<button class="btn" data-act="'+(compare?'to5':'to3')+'">'+t(compare?'btnNext':(r.alloc[r.aff]>50?'btnRedo':'btnTryElse'))+'</button></div>';
+  playEvent(r);
+}
+function tween(from,to,ms,fn){
+  var t0=null;
+  function f(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/ms);fn(from+(to-from)*k);if(k<1)requestAnimationFrame(f);}
+  requestAnimationFrame(f);
+}
+function playEvent(r){
+  if(reduced())return;
+  var tot=document.getElementById('tot'),amt=document.querySelector('[data-amt="'+r.aff+'"]');
+  if(tot)tot.textContent='100'; if(amt)amt.textContent=fmtN(r.alloc[r.aff]);
+  setTimeout(function(){
+    tween(100,r.final,900,function(v){if(tot)tot.textContent=fmtN(v);});
+    tween(r.alloc[r.aff],r.after[r.aff],900,function(v){if(amt)amt.textContent=fmtN(v);});
+  },1850);
+}
+
+function sparkHTML(b){var m=Math.max.apply(null,b);return '<div class="spark" aria-hidden="true">'+b.map(function(v){return '<i style="height:'+Math.round(v/m*28)+'px"></i>';}).join('')+'</div>';}
+function c5sum(){return S.c5.reduce(function(s,x){return s+(parseInt(x,10)||0);},0);}
+function vEnter(){
+  var h='<h2 class="h">'+t('newTask')+'</h2>'+
+   '<div class="news"><span class="pill2">'+t('newsTag')+'</span>'+t('news45',cn(0))+'</div>'+
+   '<div class="term">'+t('termText')+'</div>'+
+   COMPANIES.map(function(c,i){
+     return '<div class="co px card"><div class="top"><span class="name">'+cn(i)+'</span><span class="pill">'+c.tk+'</span></div>'+
+      '<div class="mid"><div>'+t('s'+i)+'<br>'+t('months')+' <b>'+c.ch+'</b></div>'+sparkHTML(c.bars)+'</div>'+
+      '<label class="inwrap" for="c'+i+'"><input id="c'+i+'" class="amt-in" data-i="'+i+'" inputmode="numeric" autocomplete="off" placeholder="0" value="'+esc(S.c5[i])+'"><span>₸</span></label></div>';
+   }).join('')+
+   '<div class="sumbar"><span id="sumtxt"></span><div class="bar"><i id="sumbar" style="width:0%"></i></div></div><div class="rem" id="rem" aria-live="polite"></div><div class="err" id="err" role="alert"></div>';
+  $v.innerHTML=h; upSum();
+  $c.innerHTML='<div class="row"><button class="btn alt" data-act="hint">'+t('btnDont')+'</button><button class="btn" data-act="build">'+t('btnBuild')+'</button></div>';
+}
+function upSum(){
+  var s=c5sum(),tx=document.getElementById('sumtxt'),b=document.getElementById('sumbar');
+  if(tx)tx.textContent=t('distributed',fmt(s),fmt(TOTAL));
+  if(b){b.style.width=Math.min(100,s/TOTAL*100)+'%';b.className=s>TOTAL?'over':'';}
+  var r=document.getElementById('rem');
+  if(r){if(s>TOTAL){r.className='rem over';r.textContent=t('over',fmt(s-TOTAL));}
+    else if(s<TOTAL){r.className='rem';r.textContent=t('left',fmt(TOTAL-s));}
+    else{r.className='rem ok';r.textContent=t('exact');}}
+}
+function portfolio(){
+  var a=S.c5.map(function(x){return parseInt(x,10)||0;}),mi=0,i;
+  for(i=1;i<3;i++)if(a[i]>a[mi])mi=i;
+  return {a:a,mi:mi,max:a[mi],share:a[mi]/TOTAL*100,loss:a[mi]/2,exp:TOTAL-a[mi]/2};
+}
+function pct(n){var s=(Math.round(n*10)/10).toString();return LI===1?s:s.replace('.',',');}
+function vAsk(){
+  var p=S.port;
+  var h='<h2 class="h">'+t('yourPf')+'</h2><div class="card px"><div class="pf"><span class="hd">'+t('colCompany')+'</span><span class="hd">'+t('colAmount')+'</span><span class="hd">'+t('colShare')+'</span>'+
+   [0,1,2].map(function(i){return '<span>'+cn(i)+'</span><span>'+fmt(p.a[i])+' ₸</span><span>'+pct(p.a[i]/TOTAL*100)+'%</span>';}).join('')+'</div></div>'+
+   '<div class="card px"><h3>'+t('question')+'</h3><p style="margin-bottom:10px">'+t('qText')+'</p>'+
+   '<label class="inwrap" for="qin"><input id="qin" inputmode="numeric" autocomplete="off" placeholder="'+esc(t('qPh'))+'"><span>₸</span></label></div>'+
+   '<div class="card px fb-ok" id="qfb" role="status" aria-live="polite" hidden></div>';
+  $v.innerHTML=h;
+  $c.innerHTML='<div class="row"><button class="btn alt" data-act="reveal">'+t('btnDK')+'</button><button class="btn" data-act="check">'+t('btnCheck')+'</button></div>';
+}
+function calcText(p){return t('calc',cn(p.mi),fmt(p.max),pct(p.share),fmt(p.loss),fmt(TOTAL),fmt(p.exp));}
+function showFb(html,done){
+  var f=document.getElementById('qfb'); f.hidden=false; f.innerHTML=html;
+  if(done){$c.innerHTML='<div class="row"><button class="btn" data-act="to6">'+t('btnToResult')+'</button></div>';}
+  f.scrollIntoView({block:'nearest'});
+}
+function vResult(){
+  var p=S.port,lvl=p.share<=40?'low':p.share<=60?'mid':'high',lossPct=p.loss/TOTAL*100,txt;
+  if(lvl==='low')txt=t('rLow',pct(lossPct));
+  else if(lvl==='mid')txt=t('rMid',pct(p.share),pct(lossPct));
+  else txt=t('rHigh',pct(p.share),pct(lossPct));
+  var h='<h2 class="h">'+t('rTitle')+'</h2>'+
+   '<div class="card px"><h3>'+t('rDep')+'</h3><p>'+t('rBig',cn(p.mi),fmt(p.max))+'</p>'+
+   '<div class="meter" role="img" aria-label="'+esc(t('meterAria',pct(p.share)))+'"><span class="mk" style="left:'+Math.min(100,p.share)+'%"></span></div>'+
+   '<div class="zones"><span>'+t('zUp40')+'</span><span>'+t('zMid')+'</span><span>'+t('zOver60')+'</span></div>'+
+   '<p style="margin-top:12px">'+txt+'</p><p class="small" style="margin-top:8px">'+t('rNoIdeal')+'</p></div>'+
+   '<div class="card px" id="chk"></div>'+
+   '<div class="card px"><h3>'+t('rewardTitle')+'</h3><div class="reward"><div class="prev" id="prev">'+hen(6)+'</div><div class="opts" id="opts"></div></div>'+
+   '<p class="small" style="margin-top:8px">'+t('rewardNote')+'</p></div>'+
+   '<div class="card px"><h3>'+t('in7')+'</h3><p>'+t('in7Text',weekDate())+'</p></div>'+
+   '<div class="card px"><h3>'+t('termsCardTitle')+'</h3><p>'+t('termsCardText')+'</p><div class="row" style="margin-top:8px"><button class="btn alt" data-act="terms">'+t('btnTerms')+'</button></div></div>'+
+   '<details class="px"><summary>'+t('saved')+'</summary><div class="kv" id="kv"></div></details>';
+  $v.innerHTML=h; drawChk(); drawOpts(); drawKv();
+  $c.innerHTML='<div class="row"><button class="btn alt" data-act="restart">'+t('btnRestart')+'</button></div>';
+}
+function weekDate(){var d=new Date();d.setDate(d.getDate()+7);return d.toLocaleDateString(['ru-RU','en-US','kk-KZ'][LI],{day:'numeric',month:'long'});}
+function drawChk(){
+  var el=document.getElementById('chk');if(!el)return;
+  var h='<h3>'+t('chkTitle')+'</h3><p>'+t('chkQ')+'</p>';
+  if(S.mis===null)h+='<div class="choice"><button class="btn" data-act="mis" data-v="agree">'+t('btnTrue')+'</button><button class="btn" data-act="mis" data-v="disagree">'+t('btnFalse')+'</button></div>';
+  else h+='<p style="margin-top:10px">'+t(S.mis==='disagree'?'chkRight':'chkWrong')+'</p>';
+  el.innerHTML=h;
+}
+function drawOpts(){
+  var o=document.getElementById('opts');if(!o)return;
+  var list=[['hat','accHat'],['crown','accCrown'],['shades','accShades']];
+  o.innerHTML=list.map(function(x){return '<button class="btn alt'+(S.acc===x[0]?' pick':'')+'" data-act="acc" data-v="'+x[0]+'">'+t(x[1])+'</button>';}).join('');
+  var pv=document.getElementById('prev'); if(pv)pv.innerHTML=hen(6);
+}
+function drawKv(){
+  var el=document.getElementById('kv');if(!el)return;
+  var p=S.port,first=S.runs[0]?S.runs[0].alloc.join('/'):'—',last=S.runs.length?S.runs[S.runs.length-1].alloc.join('/'):'—';
+  var q=S.qRev?t('kvQrev'):S.qOk?t('kvQok',S.qTries):'—';
+  var rows=[[t('kvGroup'),t('kvGroupVal')],[t('kvAttempts'),S.runs.length],[t('kvFirst'),first],[t('kvLast'),last],
+   [t('kvHint'),t(S.hint?'yes':'no')],[t('kvShare'),pct(p.share)+'%'],[t('kvQ'),q],
+   [t('kvMis'),S.mis===null?t('kvMisNone'):t(S.mis==='agree'?'kvAgree':'kvDisagree')],[t('kvDone'),t('yes')],[t('kvWeek'),weekDate()]];
+  el.innerHTML=rows.map(function(r){return '<span>'+r[0]+'</span><span>'+r[1]+'</span>';}).join('');
+}
+function modal(html){
+  var m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.innerHTML='<div class="px">'+html+'<button class="btn" data-act="close">'+t('btnOk')+'</button></div>';
+  $ph.appendChild(m);var b=m.querySelector('button');if(b)b.focus();
+}
+
+function addBack(){}
+function render(){
+  renderView();addBack();
+}
+function renderView(){
+  stopGame();hud();
+  if(S.help){vHelp();return;}
+  if(S.step===0&&S.lesson!==null&&S.lesson!==undefined){vLesson();return;}
+  if(S.step===0)vIntro();
+  else if(S.step===1)vDist();
+  else if(S.step===2)vEvent(0,false);
+  else if(S.step===3){if(S.phase==='play')vDist();else vEvent(S.runs.length-1,true);}
+  else if(S.step===4){if(S.phase==='ask')vAsk();else vEnter();}
+  else vResult();
+}
+function go(step,phase,ns){if(!ns)snap();S.step=step;S.phase=phase||'play';$v.scrollTop=0;render();}
+function setLang(v){var i=LANGS.indexOf(v);if(i<0)return;LI=i;S.lang=v;document.documentElement.lang=v;try{localStorage.setItem('hen-lang',v);}catch(e){}var m=document.querySelector('.modal');if(m)m.remove();render();}
+
+document.addEventListener('click',function(e){
+  var t0=e.target.closest('[data-act]');if(!t0||t0.disabled)return;
+  var a=t0.getAttribute('data-act'),i=parseInt(t0.getAttribute('data-i'),10);
+  if(a==='lang'){setLang(t0.getAttribute('data-v'));}
+  else if(a==='back'){back();}
+  else if(a==='help'){snap();S.help=true;S.helpTab='rules';$v.scrollTop=0;render();}
+  else if(a==='terms'){snap();S.help=true;S.helpTab='terms';$v.scrollTop=0;render();}
+  else if(a==='tab'){S.helpTab=t0.getAttribute('data-v');$v.scrollTop=0;render();}
+  else if(a==='helpClose'){if(H.length)back();else{S.help=false;$v.scrollTop=0;render();}}
+  else if(a==='start'){snap();S.lesson=0;$v.scrollTop=0;render();}
+  else if(a==='lnext'){if(S.lesson<3){snap();S.lesson++;$v.scrollTop=0;render();}else{snap();S.lesson=null;go(1,'play',true);}}
+  else if(a==='lskip'){snap();S.lesson=null;go(1,'play',true);}
+  else if(a==='inc'){var n=Math.min(10,pool()+S.carry);if(n>0){var fp=Math.min(n,pool());S.carry-=(n-fp);S.cur[i]+=n;hud2();}}
+  else if(a==='dec'){var m0=Math.min(10,S.cur[i]);if(m0>0){S.cur[i]-=m0;hud2();}}
+  else if(a==='reset'){S.cur=[0,0,0];S.carry=0;hud2();}
+  else if(a==='run'){if(pool()===0&&S.carry===0){snap();S.runs.push(runEvent(S.cur));S.cur=[0,0,0];S.carry=0;if(S.step===1)go(2,'play',true);else go(3,'result',true);}}
+  else if(a==='bk'){var b=document.getElementById('bk');b.hidden=!b.hidden;if(!b.hidden)b.scrollIntoView({block:'nearest'});}
+  else if(a==='to3'||a==='again'){S.cur=[0,0,0];S.carry=0;go(3,'play');}
+  else if(a==='to5'){go(4,'enter');}
+  else if(a==='hint'){S.hint=true;modal('<h3>'+t('hintTitle')+'</h3><p>'+t('hintText')+'</p><p class="small">'+t('hintSmall')+'</p>');}
+  else if(a==='close'){var m=document.querySelector('.modal');if(m)m.remove();}
+  else if(a==='build'){
+    var err=document.getElementById('err'),s=c5sum();
+    if(s===0)err.textContent=t('errZero');
+    else if(s>TOTAL)err.textContent=t('errOver',fmt(s-TOTAL));
+    else if(s<TOTAL)err.textContent=t('errUnder',fmt(TOTAL-s));
+    else{S.port=portfolio();S.qTries=0;S.qOk=false;S.qRev=false;go(4,'ask');}
+  }
+  else if(a==='check'){
+    var raw=document.getElementById('qin').value.replace(/[\s ₸]/g,'').replace(',','.'),v=parseFloat(raw),p=S.port;
+    if(!raw||isNaN(v)){showFb(t('fbNum'),false);return;}
+    S.qTries++;
+    if(Math.abs(v-p.exp)<=1){S.qOk=true;showFb('<b>'+t('fbOk')+'</b> '+calcText(p),true);}
+    else if(S.qTries>=2){S.qRev=true;showFb('<b>'+t('fbTogether')+'</b> '+calcText(p),true);}
+    else showFb(t('fbWrong'),false);
+  }
+  else if(a==='reveal'){S.qRev=true;showFb('<b>'+t('fbTogether')+'</b> '+calcText(S.port),true);}
+  else if(a==='to6'){go(5);}
+  else if(a==='mis'){S.mis=t0.getAttribute('data-v');drawChk();drawKv();}
+  else if(a==='acc'){S.acc=t0.getAttribute('data-v');drawOpts();}
+  else if(a==='home'){var kp=S.acc;var m=document.querySelector('.modal');if(m)m.remove();S=fresh();S.acc=kp;H=[];$v.scrollTop=0;render();}
+  else if(a==='restart'){var keep=S.acc;S=fresh();S.acc=keep;H=[];$v.scrollTop=0;render();}
+});
+document.addEventListener('keydown',function(e){if(!G.on)return;if(/^(Arrow|Key[WASD])/.test(e.code)){G.keys[e.code]=true;if(e.code.indexOf('Arrow')===0)e.preventDefault();}});
+document.addEventListener('keyup',function(e){delete G.keys[e.code];});
+document.addEventListener('pointerdown',function(e){
+  var b=e.target.closest&&e.target.closest('[data-dir]');
+  if(b&&G.on){G.dp[b.getAttribute('data-dir')]=true;e.preventDefault();return;}
+  if(G.on&&e.target.id==='cv')mapTap(e);
+});
+['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,function(){G.dp={};});});
+document.addEventListener('input',function(e){
+  var t1=e.target;
+  if(t1.classList&&t1.classList.contains('amt-in')){
+    var d=t1.value.replace(/\D/g,'').slice(0,7);t1.value=d;S.c5[parseInt(t1.getAttribute('data-i'),10)]=d;upSum();
+    var er=document.getElementById('err');if(er)er.textContent='';
+  }
+});
+
+var ck=document.getElementById('clock');if(ck){var nw=new Date();ck.textContent=nw.getHours()+':'+('0'+nw.getMinutes()).slice(-2);}
+
+(function initLang(){
+  var v=null;try{v=localStorage.getItem('hen-lang');}catch(e){}
+  if(!v){var nl=(navigator.language||'ru').slice(0,2).toLowerCase();v=nl==='en'?'en':nl==='kk'?'kk':'ru';}
+  LI=Math.max(0,LANGS.indexOf(v));S.lang=LANGS[LI];document.documentElement.lang=S.lang;
+})();
+function start(){render();}
+start();
+})();
+</script>
+</body>
+</html>
