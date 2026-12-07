@@ -56,6 +56,4 @@ Scripts are plain `<script>` tags and load in the order listed at the bottom of 
 
 Primary, supporting and guardrail metrics, formulas and the A/B plan are in [docs/METRICS.md](docs/METRICS.md).
 
-## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
