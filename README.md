@@ -1,58 +1,61 @@
-# Ферма инвестора 🐔🥚
+# Ferma Investora (Investor Farm)
 
-Учебная игра для новичков Freedom Broker. Кейс 2 Women's Hack Day 2026 (Product Design):
-«От правильного ответа к самостоятельному решению».
+A pixel-art browser game that teaches Freedom Broker beginners one skill: **don't put all your eggs in one basket** (concentration risk).
 
-**Один навык:** не класть все яйца в одну корзину, то есть замечать зависимость от одной компании.
+Built for Women's Hack Day 2026, Product Design track, Case 2: "From the right answer to an independent decision".
 
-## Как играть
-1. Мини-урок (можно пропустить).
-2. Ферма: курицей берём яйца из гнезда и раскладываем 100 яиц по трём корзинам (вымышленные компании).
-3. Сезон: проблема у одной компании, самая крупная корзина теряет 60% яиц.
-4. Повтор с риск-метром и сравнением попыток.
-5. Задача на деньгах (100 000 ₸, три вымышленные компании) без подсказок.
-6. Разбор решения и проверка «убытка точно не будет?».
+All data is fictional. No real trades, no financial advice.
 
-Язык: RU / EN / ҚАЗ. Все данные вымышленные, реальные сделки не нужны.
+## How it works
 
-## Запуск
-Сборки нет. Откройте `index.html` в браузере (папки `css/` и `js/` должны лежать рядом).
+1. **Mini-lesson.** Four short cards: what a stock is, what a basket is, what risk is. Can be skipped.
+2. **Farm.** The player moves a hen, takes eggs from the nest and places 100 eggs into three baskets. Each basket is a fictional company.
+3. **Season.** An event hits the basket with the largest share (first one on a tie) and it loses 60% of its eggs. The player is not told in advance which basket will fail.
+4. **Retry.** A risk meter appears from the second attempt: the largest basket's share of the total. Up to 40% is low, up to 60% is noticeable, above that is high. Attempts can be compared.
+5. **Money task.** 100,000 ₸ across three fictional companies, with no hen, no meter and no hints. Question: how much remains if the largest holding loses half? The answer is `100,000 − largest / 2`. Two attempts, then the solution is shown. A "I don't understand" button gives an analogy, not the answer.
+6. **Result.** Concentration meter, a "no loss is possible?" check, and a cosmetic reward for the hen.
 
-Шрифты (Handjet, Press Start 2P) подгружаются с Google Fonts, нужен интернет.
+Languages: Russian, English, Kazakh (switcher in the status bar). The choice is stored in `localStorage` under `hen-lang`.
 
-### GitHub Pages
-Settings → Pages → Branch `main`, папка `/ (root)`. Игра откроется по ссылке вида
-`https://<ваш-ник>.github.io/<репозиторий>/`.
+## Run
 
-## Структура
+No build step.
+
 ```
-index.html            страница-каркас (телефон, статус-бар, подключение файлов)
-css/style.css         все стили: палитра, пиксельные рамки, кнопки, анимации
-js/sprites.js         пиксельные спрайты (курица, яйцо, корзина, туча) и отрисовка
-js/i18n.js            переводы RU / EN / ҚАЗ: словарь T и функция t()
-js/state.js           состояние игры S, история «Назад», логика события (−60%)
-js/views-menu.js      главный экран, мини-урок, правила и термины
-js/game.js            ферма с курицей, управление, событие сезона и анимация
-js/views-task.js      задача на деньгах, итоговый экран, подсказки, окна
-js/app.js             рендер, навигация, обработчики кликов, запуск
-docs/screens/         скриншоты экранов (390×780)
-docs/METRICS.md       метрики и план проверки
-design/prototype-vector.svg   все экраны в векторе (для Figma)
+open index.html
 ```
-Сборки нет: скрипты подключены обычными `<script>` по порядку. Порядок важен
-(см. низ `index.html`): `sprites` → `i18n` → `state` → `views-menu` → `game` → `views-task` → `app`.
 
-## Где что править
-- Тексты и переводы: `js/i18n.js`
-- Правила события и риск-метр: `js/state.js`, `js/game.js`
-- Задача на деньгах и итог: `js/views-task.js`
-- Цвета и вид: `css/style.css` (переменные в начале файла)
+Or serve the folder locally:
 
-## Устройство кода
-- Спрайты заданы строками (`HEN`, `EGG`, `BASKET`…) и рисуются через canvas.
-- Переводы: `T = {ключ: [ru, en, kk]}` и `t(ключ, ...)`.
-- Состояние `S`, переходы `go(шаг, фаза)`, история для кнопки «Назад».
-- Событие: `runEvent` бьёт по корзине с наибольшей долей (−60%).
+```
+python3 -m http.server 8000
+```
 
-## Лицензия
-Добавьте на своё усмотрение (например, MIT).
+Fonts (Handjet, Press Start 2P) load from Google Fonts, so an internet connection is required.
+
+## Project structure
+
+```
+index.html                page shell (phone frame, status bar, script includes)
+css/style.css             all styles: palette, pixel borders, buttons, animations
+js/sprites.js             pixel sprites (hen, egg, basket, cloud) drawn via canvas
+js/i18n.js                translations (RU / EN / KK): dictionary T and t()
+js/state.js               game state S, back history, event logic (-60%)
+js/views-menu.js          home screen, mini-lesson, rules and glossary
+js/game.js                farm with the hen, controls, season event and animation
+js/views-task.js          money task, result screen, hints, modal windows
+js/app.js                 rendering, navigation, click handlers, startup
+docs/METRICS.md           metrics and verification plan
+docs/screens/             screenshots of every screen (390x780)
+design/prototype-vector.svg   all screens as vector (for Figma)
+```
+
+Scripts are plain `<script>` tags and load in the order listed at the bottom of `index.html`. The order matters.
+
+## Metrics
+
+Primary, supporting and guardrail metrics, formulas and the A/B plan are in [docs/METRICS.md](docs/METRICS.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
